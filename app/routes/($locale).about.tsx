@@ -73,8 +73,10 @@ export default function About() {
             <h2>What we grow</h2>
             <p>
               Gourmet and medicinal varieties — blue and pink oyster, lion&rsquo;s
-              mane, king trumpet — plus fresh basil, grown in small batches and
-              harvested at peak rather than early for shipping convenience.
+              mane, king trumpet — grown in small batches and harvested at peak
+              rather than early for shipping convenience. We also source
+              fresh Hawaiian sweet and Thai basil and distribute it to
+              local kitchens on the same weekly route.
               Availability genuinely shifts week to week depending on what is
               flushing, which is why our{' '}
               <Link to="/availability">harvest board</Link> reflects what we can

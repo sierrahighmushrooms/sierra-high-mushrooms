@@ -14,6 +14,9 @@ const PAGES = [
   '/service-areas/carson-city',
   '/service-areas/truckee',
   '/service-areas/lake-tahoe',
+  '/wholesale',
+  '/wholesale/mushrooms',
+  '/wholesale/basil',
 ];
 
 export function loader({request}: Route.LoaderArgs) {

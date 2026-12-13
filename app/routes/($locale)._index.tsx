@@ -260,7 +260,7 @@ function FarmTrustSection() {
       >
         <img
           src="https://images.unsplash.com/photo-1749655248287-d1e0acb5f8d1?fm=jpg&q=80&w=2400&auto=format&fit=crop"
-          alt="Fresh basil growing at the Sierra High Mushrooms farm"
+          alt="Fresh basil leaves, ready for restaurant delivery"
           loading="lazy"
         />
       </div>

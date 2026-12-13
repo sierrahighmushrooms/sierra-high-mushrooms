@@ -82,6 +82,16 @@ export default function ServiceAreasHub() {
           ))}
         </div>
 
+        <div className={styles.section}>
+          <h2>Ordering wholesale</h2>
+          <p>
+            Restaurants can also start from the product side: see{' '}
+            <Link to="/wholesale/mushrooms">wholesale mushrooms</Link> for
+            varieties, lead times and samples, or{' '}
+            <Link to="/wholesale/basil">wholesale basil</Link> for our
+            weekly sweet and Thai basil program.
+          </p>
+        </div>
         <div className={styles.callout}>
           <div className={styles.calloutTitle}>How the route works</div>
           <p className={styles.calloutBody}>
