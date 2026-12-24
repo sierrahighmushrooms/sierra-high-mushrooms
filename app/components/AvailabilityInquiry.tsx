@@ -1,6 +1,8 @@
 import {forwardRef} from 'react';
 import {useFetcher} from 'react-router';
 import {Button} from './Button';
+import {SpamGuardFields} from './SpamGuardFields';
+import {Turnstile} from './Turnstile';
 import {CITY_OPTIONS, type HarvestItem} from '~/lib/harvest-data';
 import type {ActionResponse} from '~/routes/($locale).availability';
 import styles from './AvailabilityInquiry.module.css';
@@ -8,6 +10,7 @@ import styles from './AvailabilityInquiry.module.css';
 interface AvailabilityInquiryProps {
   selectedItems: HarvestItem[];
   onRemoveItem: (id: string) => void;
+  formStartedAt: number;
 }
 
 const TRUST_POINTS = [
@@ -21,7 +24,7 @@ const TRUST_POINTS = [
 export const AvailabilityInquiry = forwardRef<
   HTMLDivElement,
   AvailabilityInquiryProps
->(function AvailabilityInquiry({selectedItems, onRemoveItem}, ref) {
+>(function AvailabilityInquiry({selectedItems, onRemoveItem, formStartedAt}, ref) {
   const fetcher = useFetcher<ActionResponse>();
   const isSubmitting = fetcher.state !== 'idle';
   const submitted = fetcher.data?.success === true;
@@ -178,6 +181,9 @@ export const AvailabilityInquiry = forwardRef<
                   {submitError}
                 </p>
               )}
+
+              <SpamGuardFields startedAt={formStartedAt} />
+              <Turnstile />
 
               <Button
                 type="submit"

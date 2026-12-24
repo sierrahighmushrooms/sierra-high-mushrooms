@@ -1,6 +1,8 @@
 import {useRef, useState} from 'react';
 import {useFetcher} from 'react-router';
 import {Button} from './Button';
+import {SpamGuardFields} from './SpamGuardFields';
+import {Turnstile} from './Turnstile';
 import {
   CUSTOMER_TYPES,
   PRODUCE_ITEMS,
@@ -46,7 +48,7 @@ function ProduceImage({item}: {item: ProduceItem}) {
   );
 }
 
-export function ProduceRequest() {
+export function ProduceRequest({formStartedAt}: {formStartedAt: number}) {
   const fetcher = useFetcher<ActionResponse>();
   const formRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -253,6 +255,9 @@ export function ProduceRequest() {
                   {submitError}
                 </p>
               )}
+
+              <SpamGuardFields startedAt={formStartedAt} />
+              <Turnstile />
 
               <Button
                 type="submit"

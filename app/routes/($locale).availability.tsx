@@ -1,5 +1,5 @@
 import {useState, useRef, useCallback} from 'react';
-import {data, Link} from 'react-router';
+import {data, Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/availability';
 import {AvailabilityHeader} from '~/components/AvailabilityHeader';
 import {HarvestBoardTable} from '~/components/HarvestBoardTable';
@@ -7,6 +7,7 @@ import {StickyRequestBar} from '~/components/StickyRequestBar';
 import {AvailabilityInquiry} from '~/components/AvailabilityInquiry';
 import {HARVEST_BOARD} from '~/lib/harvest-data';
 import {renderRows, sendNotificationEmail} from '~/lib/send-email';
+import {checkSpamGuards} from '~/lib/spam-guard';
 
 export const meta: Route.MetaFunction = () => {
   return [
@@ -24,6 +25,11 @@ export type ActionResponse = {
   error?: string;
 };
 
+export function loader() {
+  // Stamps the form render time for the anti-spam timing check
+  return {formStartedAt: Date.now()};
+}
+
 export async function action({
   request,
   context,
@@ -34,6 +40,16 @@ export async function action({
 
   const env = context.env as unknown as Record<string, string | undefined>;
   const form = await request.formData();
+
+  const guard = await checkSpamGuards(form, env, request);
+  if (guard.verdict === 'drop') {
+    // Bot (honeypot filled or submitted impossibly fast): fake success
+    return data({success: true});
+  }
+  if (guard.verdict === 'reject') {
+    return data({success: false, error: guard.error}, {status: 400});
+  }
+
   const businessName = String(form.get('businessName') || '').trim();
   const contactName = String(form.get('contactName') || '').trim();
   const email = String(form.get('email') || '').trim();
@@ -78,6 +94,7 @@ export async function action({
 }
 
 export default function Availability() {
+  const {formStartedAt} = useLoaderData<typeof loader>();
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const inquiryRef = useRef<HTMLDivElement>(null);
 
@@ -140,6 +157,7 @@ export default function Availability() {
         ref={inquiryRef}
         selectedItems={selectedItems}
         onRemoveItem={removeItem}
+        formStartedAt={formStartedAt}
       />
 
       <StickyRequestBar

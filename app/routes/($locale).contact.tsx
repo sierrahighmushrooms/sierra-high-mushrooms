@@ -1,8 +1,11 @@
-import {Link, data, useFetcher} from 'react-router';
+import {Link, data, useFetcher, useLoaderData} from 'react-router';
 import type {Route} from './+types/contact';
 import {Button} from '~/components/Button';
 import {ScrollReveal} from '~/components/ScrollReveal';
+import {SpamGuardFields} from '~/components/SpamGuardFields';
+import {Turnstile} from '~/components/Turnstile';
 import {renderRows, sendNotificationEmail} from '~/lib/send-email';
+import {checkSpamGuards} from '~/lib/spam-guard';
 import styles from '~/components/ContentPage.module.css';
 
 export const meta: Route.MetaFunction = () => {
@@ -28,6 +31,11 @@ const TOPICS = [
   'Something else',
 ];
 
+export function loader() {
+  // Stamps the form render time for the anti-spam timing check
+  return {formStartedAt: Date.now()};
+}
+
 export async function action({
   request,
   context,
@@ -38,6 +46,15 @@ export async function action({
 
   const env = context.env as unknown as Record<string, string | undefined>;
   const form = await request.formData();
+
+  const guard = await checkSpamGuards(form, env, request);
+  if (guard.verdict === 'drop') {
+    // Bot (honeypot filled or submitted impossibly fast): fake success
+    return data({success: true});
+  }
+  if (guard.verdict === 'reject') {
+    return data({success: false, error: guard.error}, {status: 400});
+  }
 
   const name = String(form.get('name') || '').trim();
   const email = String(form.get('email') || '').trim();
@@ -71,6 +88,7 @@ export async function action({
 }
 
 export default function Contact() {
+  const {formStartedAt} = useLoaderData<typeof loader>();
   const fetcher = useFetcher<ActionResponse>();
   const isSubmitting = fetcher.state !== 'idle';
   const submitted = fetcher.data?.success === true;
@@ -139,6 +157,9 @@ export default function Contact() {
                       {submitError}
                     </p>
                   )}
+
+                  <SpamGuardFields startedAt={formStartedAt} />
+                  <Turnstile />
 
                   <Button
                     type="submit"

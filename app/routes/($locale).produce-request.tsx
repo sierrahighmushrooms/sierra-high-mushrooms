@@ -2,6 +2,7 @@ import {data} from 'react-router';
 import type {Route} from './+types/produce-request';
 import {CUSTOMER_TYPES, PRODUCE_ITEMS} from '~/lib/produce-data';
 import {renderRows, sendNotificationEmail} from '~/lib/send-email';
+import {checkSpamGuards} from '~/lib/spam-guard';
 
 export type ActionResponse = {
   success: boolean;
@@ -26,6 +27,17 @@ export async function action({request, context}: Route.ActionArgs) {
   // Hidden field real visitors never fill in; bots do. Pretend it worked.
   if (field(form, 'website')) {
     return data({success: true});
+  }
+
+  const env = context.env as unknown as Record<string, string | undefined>;
+
+  const guard = await checkSpamGuards(form, env, request);
+  if (guard.verdict === 'drop') {
+    // Bot (honeypot filled or submitted impossibly fast): fake success
+    return data({success: true});
+  }
+  if (guard.verdict === 'reject') {
+    return data({success: false, error: guard.error}, {status: 400});
   }
 
   const customerType = field(form, 'customerType');
@@ -66,8 +78,6 @@ export async function action({request, context}: Route.ActionArgs) {
       {status: 400},
     );
   }
-
-  const env = context.env as unknown as Record<string, string | undefined>;
 
   const rows: Array<[string, string]> = [
     ['Requested', products.join(', ')],

@@ -22,7 +22,13 @@ export async function loader(args: Route.LoaderArgs) {
   // Await the critical data required to render initial state of the page
   const criticalData = await loadCriticalData(args);
 
-  return {...deferredData, ...criticalData};
+  return {
+    ...deferredData,
+    ...criticalData,
+    // Stamps the produce request form render time for the anti-spam
+    // timing check
+    formStartedAt: Date.now(),
+  };
 }
 
 /**
@@ -107,7 +113,7 @@ const COLLECTION_CONTENT: Record<
 };
 
 export default function Collection() {
-  const {collection} = useLoaderData<typeof loader>();
+  const {collection, formStartedAt} = useLoaderData<typeof loader>();
   const [activeFilter, setActiveFilter] = useState('all');
 
   const contentData = COLLECTION_CONTENT.default;
@@ -178,7 +184,7 @@ export default function Collection() {
       )}
 
       {isProduce ? (
-        <ProduceRequest />
+        <ProduceRequest formStartedAt={formStartedAt} />
       ) : (
         <CollectionSEOSection
           title="Everything You Need to Grow"

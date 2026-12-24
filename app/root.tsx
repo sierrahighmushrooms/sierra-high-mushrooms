@@ -99,6 +99,11 @@ export async function loader(args: Route.LoaderArgs) {
     ...deferredData,
     ...criticalData,
     publicStoreDomain: env.PUBLIC_STORE_DOMAIN,
+    // Public Cloudflare Turnstile site key for the inquiry forms;
+    // undefined until the key is configured (forms then skip the widget)
+    turnstileSiteKey: (
+      env as unknown as Record<string, string | undefined>
+    ).TURNSTILE_SITE_KEY,
     shop: getShopAnalytics({
       storefront,
       publicStorefrontId: env.PUBLIC_STOREFRONT_ID,
